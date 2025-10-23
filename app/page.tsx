@@ -1,65 +1,76 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState } from "react";
+import TabsWidget from "./components/TabsWidget";
+import GalleryWidget from "./components/GalleryWidget";
+import HorizontalDivider from "./components/HorizontalDivider";
+
+type TabType = "about" | "experiences" | "recommended";
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState<TabType>("about");
+  const [images, setImages] = useState<string[]>(["/img.jpg", "/img.jpg", "/img.jpg", "/img.jpg"]);
+  const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
+
+  const handleAddImage = (): void => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      const file = target.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event: ProgressEvent<FileReader>) => {
+          if (event.target?.result) {
+            setImages([...images, event.target.result as string]);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    input.click();
+  };
+
+  const handlePrevImage = (): void => {
+    setCurrentImageIndex((prev) => Math.max(0, prev - 1));
+  };
+
+  const handleNextImage = (): void => {
+    setCurrentImageIndex((prev) => Math.min(images.length - 3, prev + 1));
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen w-screen bg-linear-to-b from-[#2E3338] to-[#191B1F] flex items-center justify-center p-0">
+      <div className="w-full h-screen bg-linear-to-b from-[#2E3338] to-[#191B1F] rounded-none shadow-none flex flex-col lg:flex-row">
+        {/* Left Side - Empty (hidden on mobile, visible on laptop) */}
+        <div className="hidden lg:flex flex-1 pl-[5%] pt-[10%]">
+          <div className="w-full h-full">{/* Instruction box would go here if needed */}</div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        {/* Right Side - Widgets (responsive) */}
+        <div className="flex flex-col py-8 px-4 w-full lg:w-auto flex-1 items-center lg:items-end lg:pr-[5%] lg:py-[95px] justify-center lg:justify-start">
+          <div className="w-full min-w-3xl lg:max-w-[900px] space-y-3 px-0">
+            {/* Tabs Widget */}
+            <TabsWidget activeTab={activeTab} setActiveTab={setActiveTab} />
+
+            {/* Horizontal Divider */}
+            <HorizontalDivider />
+
+            {/* Gallery Widget */}
+            <GalleryWidget
+              images={images}
+              currentImageIndex={currentImageIndex}
+              handleAddImage={handleAddImage}
+              handlePrevImage={handlePrevImage}
+              handleNextImage={handleNextImage}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+            {/* Horizontal Divider */}
+            <HorizontalDivider />
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
